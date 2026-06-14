@@ -1,5 +1,5 @@
 import type { Request, Response } from "express";
-import { SignUpPayloadModel } from "./models.js";
+import { SigninPayloadModel, SignUpPayloadModel } from "./models.js";
 import { db } from "../../db/index.js";
 import { usersTable } from "../../db/schema.js";
 import { eq } from "drizzle-orm";
@@ -41,7 +41,36 @@ class AuthenticationController {
 
     }
 
+   
+    public async handleSignin(req:Request, res:Response){
 
+      const validationResult = await SigninPayloadModel.safeParseAsync(req.body);
+
+      if(validationResult.error) return res.status(400).json({message: "body validation failed" , error:validationResult.error.issues })
+
+        const {email , password} = validationResult.data
+
+
+        const [userSelect] = await db.select().from(usersTable).where(eq(usersTable.email, email))
+
+        if(!userSelect) return res.status(404).json({message: `user with email ${email} does not exits`})
+
+        
+        const salt = userSelect.salt!
+
+        const hash = createHmac('sha256' , salt).update(password).digest('hex')
+
+        if(userSelect.password != hash) return res.status(400).json({message: "email or password is incorrect"})
+
+
+        //Todo : Token banao
+
+
+
+        return res.json({message: "Signin success" , data: { token: 1}})
+
+
+    }
 
 
 }

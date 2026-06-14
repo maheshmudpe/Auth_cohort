@@ -9,3 +9,11 @@ export const SignUpPayloadModel = z.object({
     password:z.string().min(6),
     
 })
+
+
+
+export const SigninPayloadModel = z.object({
+    email:z.email(),
+    password:z.string().min(6),
+
+})

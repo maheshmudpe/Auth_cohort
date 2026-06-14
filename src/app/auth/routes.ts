@@ -11,3 +11,5 @@ export const authRouter:Router = express.Router()
 
 authRouter.post("/sign-up" , authenticationController.handleSignUp.bind(authenticationController))
 
+authRouter.post("/sign-in" , authenticationController.handleSignin.bind(authenticationController))
+
